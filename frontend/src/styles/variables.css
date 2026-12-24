@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-bg: #0b0b0c;
+  --color-bg-secondary: #151517;
+  --color-card: #202023;
+  --color-text: #f5f5f5;
+  --color-text-secondary: #a1a1aa;
+  --color-border: #303034;
+  --color-accent: #c0c0c0;
+  --color-white-soft: #dedee0;
+
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --text-xs: clamp(0.69rem, 0.66rem + 0.12vw, 0.75rem);
+  --text-sm: clamp(0.82rem, 0.78rem + 0.18vw, 0.92rem);
+  --text-base: clamp(0.96rem, 0.91rem + 0.22vw, 1.06rem);
+  --text-lg: clamp(1.13rem, 1.03rem + 0.42vw, 1.38rem);
+  --text-xl: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  --text-display: clamp(3.2rem, 9.2vw, 7.7rem);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: clamp(4.5rem, 10vw, 9rem);
+  --content-width: 1180px;
+  --header-height: 76px;
+  --radius-sm: 5px;
+  --radius-md: 9px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
