@@ -98,3 +98,81 @@ Malformed IDs or query parameters return HTTP 400, missing records return HTTP
 404, and unexpected errors return HTTP 500 with a generic safe message. Run
 the complete backend suite, including mocked API tests, with
 `npm --prefix backend test`.
+
+## Public contact information
+
+Configure these values in the backend environment. `.env.example` leaves them
+blank intentionally; no personal values are supplied by the project.
+
+- `PUBLIC_CONTACT_EMAIL`
+- `PUBLIC_CONTACT_PHONE` (kept and returned as a string)
+- `PUBLIC_CONTACT_GITHUB_URL`
+- `PUBLIC_CONTACT_LINKEDIN_URL`
+
+`GET /api/contact` returns only `{ "email": "...", "phone": "...", "githubUrl": "...", "linkedinUrl": "..." }` inside the standard success `data.contact` object. Email and phone formats are validated; profile URLs must be HTTPS URLs on GitHub or LinkedIn. If any value is missing or invalid, the endpoint responds with HTTP 503 and a generic message, without returning partial values or other environment variables.
+
+Example response:
+`{ "success": true, "data": { "contact": { "email": "...", "phone": "...", "githubUrl": "https://github.com/...", "linkedinUrl": "https://www.linkedin.com/in/..." } } }`.
+
+## Contact messages and admin authentication
+
+- `POST /api/messages` is public. It accepts exactly `name`, `email`,
+  `subject`, and `message`. Name, subject, and message are trimmed and limited
+  to 100, 200, and 10,000 characters; email is validated and limited to 254
+  characters. Success is HTTP 201 with `{ "success": true, "data": { "received": true } }`.
+- `POST /api/admin/login` accepts `email` and `password`. Active admin accounts
+  are authenticated against their existing Argon2id password hash. Failed
+  credentials receive a generic HTTP 401 response. Login is rate-limited to
+  five attempts per client IP in a 15-minute window.
+- Successful login returns a 32-byte random opaque bearer token, its expiry
+  (one hour), and a limited admin profile. Send it as
+  `Authorization: Bearer <accessToken>` to private message APIs.
+- `POST /api/admin/logout` requires the bearer token and revokes that session.
+- `GET /api/messages` requires admin authentication. Supports `page` (default
+  `1`), `limit` (default `20`, maximum `100`), and `isRead=true|false`.
+  Results are newest-first with pagination totals.
+- `GET /api/messages/:id`, `PATCH /api/messages/:id/read`, and
+  `DELETE /api/messages/:id` require admin authentication and a valid MongoDB
+  ID. The PATCH body must be exactly `{ "isRead": true }` or
+  `{ "isRead": false }`; DELETE removes only that message document.
+
+Example public message request:
+`{ "name": "...", "email": "...", "subject": "...", "message": "..." }`.
+
+Example login request:
+`{ "email": "...", "password": "<configured password>" }`.
+
+Example login response:
+`{ "success": true, "data": { "accessToken": "<opaque token>", "tokenType": "Bearer", "expiresAt": "...", "admin": { "id": "...", "name": "...", "role": "admin" } } }`.
+
+Example validation/authentication error:
+`{ "success": false, "message": "Authentication required." }`.
+
+The bearer-token strategy is opaque and stateful: only a SHA-256 token digest
+is held in process memory, sessions expire after one hour, and logout removes
+the session immediately. A process restart invalidates existing sessions.
+This implementation is intended for a single backend instance; multiple
+instances require shared session storage and a shared rate limiter. Use HTTPS
+and do not log or persist tokens in browser-accessible storage.
+
+### Provision an admin account
+
+There is no public registration endpoint, default account, or automatic seed.
+Provision an account only when intentionally requested by an operator:
+
+1. Provide `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_ROLE`
+   (`owner`, `admin`, or `editor`) to the provisioning process using a trusted
+   temporary environment or secrets manager. The password must be at least 14
+   characters. Do not put credentials in command-line arguments, commit them,
+   or leave `ADMIN_PASSWORD` in a persistent environment file.
+2. With the backend `MONGODB_URI` configured for the intended portfolio
+   database, run `npm --prefix backend run create-admin`.
+3. Clear the temporary provisioning variables. The command refuses duplicate
+   emails, hashes the supplied password with Argon2id, creates an active
+   account using the existing Admin schema, and never prints credentials or
+   hashes. It is not run by startup or tests.
+
+Contact, message, login, and logout errors use the safe
+`{ "success": false, "message": "..." }` response shape. No message content,
+passwords, tokens, database errors, or stack traces are logged. Access tokens
+are returned only in the successful login response and are not logged.
