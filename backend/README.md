@@ -50,3 +50,51 @@ Successful detail responses have the shape
 `{ "success": true, "data": { "project": {} } }`. Invalid list parameters
 return HTTP 400 with a sanitized error object. These routes are read-only and
 return allowlisted project and skill fields.
+
+## Public skills, education, and certifications APIs
+
+All three modules are read-only and return only explicitly selected public
+fields. Success responses use `{ "success": true, "data": ... }`; validation,
+not-found, and server errors use `{ "success": false, "message": "..." }`.
+
+### Skills
+
+- `GET /api/skills` — sorted by `displayOrder` ascending, then name. Optional
+  `category` filters by an exact category name.
+- `GET /api/skills/:id` — fetches one skill by a 24-character hexadecimal
+  MongoDB ID.
+- `GET /api/skills/categories` — returns unique category names in alphabetical
+  order.
+
+Example list response:
+`{ "success": true, "data": { "skills": [{ "_id": "...", "name": "...", "category": "...", "description": "...", "displayOrder": 0 }] } }`.
+
+### Education
+
+- `GET /api/education` — returns education ordered by `startYear` descending.
+- `GET /api/education/:id` — fetches one record by a 24-character hexadecimal
+  MongoDB ID. Current records include `isCurrent: true` and `endYear: null`.
+
+Example response:
+`{ "success": true, "data": { "education": [{ "_id": "...", "institution": "...", "degree": "...", "fieldOfStudy": "...", "startYear": 2024, "endYear": null, "isCurrent": true, "description": "..." }] } }`.
+
+### Certifications
+
+- `GET /api/certifications` — sorted by `issueDate` descending. Supports
+  `page` (default `1`), `limit` (default `10`, maximum `100`), and exact
+  `issuer` filtering.
+- `GET /api/certifications/:id` — fetches one record by a 24-character
+  hexadecimal MongoDB ID.
+- `GET /api/certifications/latest` — returns newest first; optional `limit`
+  defaults to `3` and must be between `1` and `100`.
+- `GET /api/certifications/featured` returns HTTP 404 because the existing
+  schema has no `featured` field; no featured filter or database query is
+  exposed until the schema supports it.
+
+Example paginated response:
+`{ "success": true, "data": { "certifications": [], "pagination": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 } } }`.
+
+Malformed IDs or query parameters return HTTP 400, missing records return HTTP
+404, and unexpected errors return HTTP 500 with a generic safe message. Run
+the complete backend suite, including mocked API tests, with
+`npm --prefix backend test`.
