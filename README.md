@@ -3,8 +3,9 @@
 A MERN-stack portfolio project, built in steps. Steps 2, 3, and 4 establish
 the React + Vite frontend foundation, monochromatic design system, Home page,
 and About page with education and professional journey.
-The backend remains an empty scaffold; no API, database connection, or admin
-dashboard has been implemented.
+Step 5 establishes the Express API and MongoDB connection layer. MongoDB
+credentials still need to be configured locally; no admin dashboard or
+portfolio data models have been implemented.
 
 ## Frontend
 
@@ -22,11 +23,11 @@ build script. Project tasks are available from the VS Code task runner.
 ## Project layout
 
 - `frontend/` — React + Vite client; details in its README.
-- `backend/` — reserved Node.js + Express API scaffold; not implemented yet.
-- `backend/src/config/` — future application and database configuration.
-- `backend/src/controllers/` — future API request handlers.
-- `backend/src/middleware/` — future Express middleware.
-- `backend/src/models/` — future MongoDB data models.
-- `backend/src/routes/` — future API route definitions.
-- `backend/src/services/` — future shared backend logic.
+- `backend/` — Node.js + Express API; see `backend/README.md`.
+- `backend/src/config/` — Mongoose connection configuration.
+- `backend/src/controllers/` — health-check controller.
+- `backend/src/middleware/` — API error and not-found handlers.
+- `backend/src/models/` — reserved for models when needed.
+- `backend/src/routes/` — API health route.
+- `backend/src/services/` — reserved for future shared backend logic.
 - `backend/tests/` — reserved for backend automated tests.
