@@ -3,6 +3,7 @@ import express from "express";
 import errorHandler from "./middleware/errorHandler.js";
 import notFound from "./middleware/notFound.js";
 import healthRoutes from "./routes/healthRoutes.js";
+import projectRoutes from "./routes/projectRoutes.js";
 
 const allowedOrigins = new Set([
   "http://localhost:5173",
@@ -26,6 +27,7 @@ app.use(
 );
 app.use(express.json({ limit: "100kb" }));
 app.use("/api", healthRoutes);
+app.use("/api", projectRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

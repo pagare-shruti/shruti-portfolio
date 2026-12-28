@@ -34,3 +34,19 @@ Run backend tests with `npm --prefix backend test`.
 
 The six model schemas define 12 custom indexes in total (two per schema).
 MongoDB's automatic `_id` index is separate from this schema-defined count.
+
+## Public projects API
+
+- `GET /api/projects` — returns published projects ordered newest-first. Optional
+  query parameters: `page` (default `1`), `limit` (default `10`, maximum `100`),
+  `category` (a project category), `featured` (`true` or `false`), and `search`
+  (a literal keyword matched against title and description).
+- `GET /api/projects/:slug` — returns one published project; missing and
+  unpublished slugs both return HTTP 404.
+
+Successful list responses have the shape
+`{ "success": true, "data": { "projects": [], "pagination": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 } } }`.
+Successful detail responses have the shape
+`{ "success": true, "data": { "project": {} } }`. Invalid list parameters
+return HTTP 400 with a sanitized error object. These routes are read-only and
+return allowlisted project and skill fields.
